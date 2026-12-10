@@ -1,3 +1,9 @@
+{{
+    config(
+        materialized = 'ephemeral'
+    )
+}}
+
 WITH src_runways AS (
     SELECT * FROM {{ ref('src_runways') }}
 )

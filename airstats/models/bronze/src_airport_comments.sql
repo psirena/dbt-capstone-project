@@ -1,3 +1,9 @@
+{{
+    config(
+        materialized = 'ephemeral'
+    )
+}}
+
 WITH raw_airport_comments AS (
     SELECT * FROM {{ source('airstats', 'comments') }}
 )
