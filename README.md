@@ -295,10 +295,27 @@ The airport `Los Angeles County Sheriff's Department Heliport` (airport_ident: `
 #### Analyses
 * Create `analyses/la_heliport_closed.sql` where you validate if the snapshot went through - select every line corresponding to this airport in the snapshot table.
 * Execute the analysis and print the values to screen
+  ```
+  dbt show --select la_heliport_closed.sql
+  dbt compile --select la_heliport_closed.sql
+  ``` 
 
 ### Exercise 10: Snapshot on silver_runways
 * Create a snapshot for `silver_runways`, call it `scd_silver_runways`. Use the same check strategy as for `scd_silver_airports`.
 * Execute the snapshot
+  ```
+  UPDATE AIRSTATS.RAW.RUNWAYS SET LIGHTED = 0
+    WHERE ID = 269408;
+
+  SELECT * FROM AIRSTATS.RAW.RUNWAYS WHERE ID = 269408;
+  ```
+  ```
+  dbt run --select silver_airports
+  dbt snapshot
+  ``` 
+  ```
+  SELECT * FROM AIRSTATS.DEV.SCD_SILVER_RUNWAYS WHERE RUNWAY_ID = 269408;
+  ```
 
 ## Part 8: Tests
 Implement the following:
