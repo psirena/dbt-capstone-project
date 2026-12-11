@@ -1,5 +1,6 @@
 models:
   - name: silver_airports
+    description: List of airports
 
     tests:
       - dbt_expectations.expect_table_row_count_to_equal_other_table:
@@ -7,21 +8,25 @@ models:
 
     columns:
       - name: airport_ident
+        description: Airport ID
         data_tests:
           - unique
           - not_null
 
       - name: airport_type
+        description: '{{ doc("silver_airports__airport_type") }}'
         data_tests:
           - accepted_values:
               arguments:
                 values: ['small_airport', 'closed', 'heliport', 'medium_airport', 'seaplane_base', 'large_airport', 'balloonport']
 
       - name: airport_name
+        description: Name of airport
         data_tests:
           - not_null
 
       - name: continent
+        description: Two-letter continent abbreviation (NA if not specified)
         data_tests:
           - not_null
           - accepted_values:
@@ -29,6 +34,7 @@ models:
                 values: ['NA', 'AS', 'SA', 'EU', 'AF', 'OC', 'AN']
 
   - name: silver_runways
+    description: List of runways from specific airports
 
     tests:
       - dbt_expectations.expect_column_pair_values_to_be_in_set:
@@ -38,11 +44,13 @@ models:
 
     columns:
       - name: runway_id
+        description: Runway ID (unique)
         data_tests:
           - unique
           - not_null
 
       - name: airport_ident
+        description: Airport ID (not unique)
         data_tests:
           - not_null
           - relationships:
@@ -51,36 +59,46 @@ models:
                 field: airport_ident
               severity: warn
 
+      - name: runway_length_ft
+        description: Length of runway (ft)
+
       - name: runway_width_ft
+        description: Width of runway (ft)
         data_tests:
           - dbt_expectations.expect_column_values_to_be_within_n_stdevs:
               sigma_threshold: 3 # (Optional. Default is 3)
 
       - name: runway_surface
+        description: Surface description for runway
         data_tests:
           - not_null
 
       - name: runway_lighted
+        description: TRUE/FALSE if the runway has lights
         data_tests:
           - accepted_values:
               arguments:
                 values: [0, 1]
 
       - name: runway_closed
+        description: TRUE/FALSE if the runway is closed
         data_tests:
           - accepted_values:
               arguments:
                 values: [0, 1]
 
   - name: silver_airport_comments
+    description: Comments from specific airports
 
     columns:
       - name: comment_id
+        description: Comment ID (unique)
         data_tests:
           - unique
           - not_null
 
       - name: airport_ident
+        description: Airport ID (not unique)
         data_tests:
           - not_null
           - relationships:
@@ -88,3 +106,18 @@ models:
                 to: ref('silver_airports')
                 field: airport_ident
               severity: warn
+
+      - name: comment_timestamp
+        description: Timestamp of comment
+
+      - name: member_nickname
+        description: Nickname of member who wrote comment
+
+      - name: comment_subject
+        description: Subject of comment
+      
+      - name: comment_body
+        description: Body of comment
+
+      - name: loaded_at
+        description: Timestamp when comment was loaded into the table
