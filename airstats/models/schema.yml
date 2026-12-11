@@ -1,0 +1,90 @@
+models:
+  - name: silver_airports
+
+    tests:
+      - dbt_expectations.expect_table_row_count_to_equal_other_table:
+          compare_model: source('airstats', 'airports')
+
+    columns:
+      - name: airport_ident
+        data_tests:
+          - unique
+          - not_null
+
+      - name: airport_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['small_airport', 'closed', 'heliport', 'medium_airport', 'seaplane_base', 'large_airport', 'balloonport']
+
+      - name: airport_name
+        data_tests:
+          - not_null
+
+      - name: continent
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['NA', 'AS', 'SA', 'EU', 'AF', 'OC', 'AN']
+
+  - name: silver_runways
+
+    tests:
+      - dbt_expectations.expect_column_pair_values_to_be_in_set:
+          column_A: runway_lighted
+          column_B: runway_closed
+          value_pairs_set: [[0, 0], [0, 1], [1, 0], [1, 1]]
+
+    columns:
+      - name: runway_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: airport_ident
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_airports')
+                field: airport_ident
+              severity: warn
+
+      - name: runway_width_ft
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_within_n_stdevs:
+              sigma_threshold: 3 # (Optional. Default is 3)
+
+      - name: runway_surface
+        data_tests:
+          - not_null
+
+      - name: runway_lighted
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+
+      - name: runway_closed
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+
+  - name: silver_airport_comments
+
+    columns:
+      - name: comment_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: airport_ident
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_airports')
+                field: airport_ident
+              severity: warn
